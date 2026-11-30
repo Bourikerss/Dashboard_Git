@@ -63,7 +63,26 @@ Le serveur écoute **uniquement sur 127.0.0.1** (jamais sur le réseau local).
 - Sans la permission *Commit statuses*, les statuts CI venant de services externes peuvent manquer. Les champs refusés par le token sont ignorés (un avertissement s'affiche dans le terminal) : le reste du tableau de bord fonctionne.
 - Les images d'un README de **dépôt privé** sont servies par `raw.githubusercontent.com`, qui exige une authentification : elles ne s'affichent pas dans le tableau de bord (le texte, lui, s'affiche).
 
-## Mettre le site en ligne (Vercel)
+## Site public sur GitHub Pages
+
+Le dépôt publie automatiquement une version **publique** du tableau de bord sur GitHub Pages :
+`https://<ton-identifiant>.github.io/Dashboard_Git/`
+
+- **Dépôts publics uniquement** : un site GitHub Pages est public et sans serveur, donc sans vrai mot de passe. Les dépôts privés n'y apparaissent jamais (filtrés dans la requête GraphQL, puis une seconde fois au build).
+- **Données figées** au moment de la génération : le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) régénère le site **à chaque push sur `main` et toutes les heures**. Pour forcer une mise à jour : onglet **Actions → Site GitHub Pages → Run workflow**.
+- **Aucun secret à créer** : le workflow utilise le token intégré de GitHub Actions, qui suffit pour lire des données publiques.
+- Pas de bouton Rafraîchir ni de quota dans ce mode ; la date des données est affichée en haut de page.
+- GitHub suspend les workflows planifiés d'un dépôt public après 60 jours sans activité : un simple push (ou « Run workflow ») les relance.
+
+Techniquement, c'est la même application construite avec `STATIC_SITE=1` (`output: "export"` de Next.js). Pour tester l'export en local :
+
+```bash
+STATIC_SITE=1 DASHBOARD_LOGIN=ton-identifiant npm run build   # génère le dossier out/
+```
+
+## Mettre le site en ligne avec mot de passe (Vercel)
+
+Alternative à GitHub Pages si tu veux **aussi voir tes dépôts privés** en ligne, avec des données en direct.
 
 Pour consulter le tableau de bord sans le lancer sur ton Mac, tu peux l'héberger gratuitement sur [Vercel](https://vercel.com). Le site est alors **protégé par un identifiant et un mot de passe**.
 
