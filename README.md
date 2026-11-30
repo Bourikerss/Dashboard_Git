@@ -63,6 +63,30 @@ Le serveur écoute **uniquement sur 127.0.0.1** (jamais sur le réseau local).
 - Sans la permission *Commit statuses*, les statuts CI venant de services externes peuvent manquer. Les champs refusés par le token sont ignorés (un avertissement s'affiche dans le terminal) : le reste du tableau de bord fonctionne.
 - Les images d'un README de **dépôt privé** sont servies par `raw.githubusercontent.com`, qui exige une authentification : elles ne s'affichent pas dans le tableau de bord (le texte, lui, s'affiche).
 
+## Mettre le site en ligne (Vercel)
+
+Pour consulter le tableau de bord sans le lancer sur ton Mac, tu peux l'héberger gratuitement sur [Vercel](https://vercel.com). Le site est alors **protégé par un identifiant et un mot de passe**.
+
+1. Crée un compte sur <https://vercel.com/signup> avec **Continue with GitHub**.
+2. **Add New… → Project**, puis **Import** le dépôt `Dashboard_Git` (autorise l'accès de Vercel à ce dépôt si on te le demande).
+3. Avant de cliquer sur **Deploy**, ouvre **Environment Variables** et ajoute :
+
+   | Nom | Valeur |
+   |---|---|
+   | `GITHUB_TOKEN` | ton fine-grained PAT en lecture seule (voir plus haut) |
+   | `DASHBOARD_USER` | l'identifiant de ton choix (facultatif, `admin` par défaut) |
+   | `DASHBOARD_PASSWORD` | un mot de passe long et unique (20 caractères ou plus) |
+
+4. **Deploy**. Une fois terminé, Vercel affiche l'adresse du site (du type `https://dashboard-git-xxxx.vercel.app`). Le navigateur demande l'identifiant et le mot de passe à la première visite.
+
+Ensuite, chaque `git push` sur `main` redéploie le site automatiquement.
+
+**Points importants**
+- Sur Vercel, `gh auth token` n'existe pas : `GITHUB_TOKEN` est **obligatoire**.
+- Si `DASHBOARD_PASSWORD` n'est pas défini, le site en ligne **refuse de s'ouvrir** (erreur 503) : il n'est jamais exposé sans protection. En local, sans mot de passe, rien ne change.
+- Pour changer le mot de passe ou le token : **Settings → Environment Variables** sur Vercel, puis **Deployments → Redeploy**.
+- Le site n'est pas indexé par les moteurs de recherche (`X-Robots-Tag: noindex`).
+
 ## Sécurité
 
 - Le token est lu **côté serveur uniquement** (modules `server-only`). Il n'est jamais envoyé au navigateur ni écrit dans les logs ; les erreurs sont nettoyées avant affichage.

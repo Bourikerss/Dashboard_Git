@@ -8,6 +8,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { RepoExplorer } from "@/components/RepoExplorer";
 import { getDashboardData } from "@/lib/github/api";
 import { GitHubError } from "@/lib/github/errors";
+import { requireAuth } from "@/lib/require-auth";
 import type { DashboardData } from "@/lib/github/types";
 import { aggregateLanguages, computeKpis } from "@/lib/stats";
 
@@ -23,6 +24,7 @@ function Panel({ title, children, className = "" }: { title: string; children: R
 }
 
 export default async function HomePage() {
+  await requireAuth();
   let data: DashboardData;
   try {
     data = await getDashboardData();

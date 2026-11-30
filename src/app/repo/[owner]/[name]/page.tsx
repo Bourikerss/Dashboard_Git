@@ -9,6 +9,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { formatDate, formatNumber, formatRelative } from "@/lib/format";
 import { getRepoDetail } from "@/lib/github/api";
 import { GitHubError } from "@/lib/github/errors";
+import { requireAuth } from "@/lib/require-auth";
 import type { IssueInfo, RepoDetail } from "@/lib/github/types";
 import { isDormant } from "@/lib/stats";
 
@@ -59,6 +60,7 @@ function IssueList({ items, now, emptyText }: { items: IssueInfo[]; now: number;
 }
 
 export default async function RepoPage({ params }: PageProps<"/repo/[owner]/[name]">) {
+  await requireAuth();
   const { owner: rawOwner, name: rawName } = await params;
   const owner = decodeURIComponent(rawOwner);
   const name = decodeURIComponent(rawName);
