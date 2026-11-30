@@ -1,0 +1,162 @@
+/** Conversion des réponses GraphQL brutes vers le modèle normalisé (fonctions pures). */
+
+import type {
+  CiStatus,
+  ContributionCalendar,
+  GqlContributions,
+  GqlLanguageConnection,
+  GqlRepoDetail,
+  GqlRepoNode,
+  GqlRepositoryVisibility,
+  GqlStatusState,
+  LanguageShare,
+  RepoDetail,
+  RepoSummary,
+  Visibility,
+} from "./types";
+
+export function toVisibility(v: GqlRepositoryVisibility): Visibility {
+  switch (v) {
+    case "PUBLIC":
+      return "public";
+    case "PRIVATE":
+      return "private";
+    case "INTERNAL":
+      return "internal";
+  }
+}
+
+export function toCiStatus(state: GqlStatusState | null | undefined): CiStatus {
+  switch (state) {
+    case "SUCCESS":
+      return "success";
+    case "FAILURE":
+    case "ERROR":
+      return "failure";
+    case "PENDING":
+    case "EXPECTED":
+      return "pending";
+    default:
+      return "none";
+  }
+}
+
+export function toLanguages(conn: GqlLanguageConnection | null): LanguageShare[] {
+  if (!conn) return [];
+  return conn.edges.map((e) => ({ name: e.node.name, color: e.node.color, bytes: e.size }));
+}
+
+function topics(nodes: Array<{ topic: { name: string } }>): string[] {
+  return nodes.map((n) => n.topic.name);
+}
+
+export function normalizeRepo(node: GqlRepoNode): RepoSummary {
+  const languages = toLanguages(node.languages);
+  const primary = node.primaryLanguage
+    ? {
+        name: node.primaryLanguage.name,
+        color: node.primaryLanguage.color,
+        bytes: languages.find((l) => l.name === node.primaryLanguage?.name)?.bytes ?? 0,
+      }
+    : null;
+
+  return {
+    id: node.id,
+    name: node.name,
+    nameWithOwner: node.nameWithOwner,
+    owner: node.owner.login,
+    ownerType: node.owner.__typename === "Organization" ? "organization" : "user",
+    url: node.url,
+    description: node.description,
+    visibility: toVisibility(node.visibility),
+    isFork: node.isFork,
+    isArchived: node.isArchived,
+    isEmpty: node.isEmpty,
+    stars: node.stargazerCount,
+    forks: node.forkCount,
+    openIssues: node.issues.totalCount,
+    openPullRequests: node.pullRequests.totalCount,
+    pushedAt: node.pushedAt,
+    primaryLanguage: primary,
+    languages,
+    topics: topics(node.repositoryTopics.nodes),
+    defaultBranch: node.defaultBranchRef?.name ?? null,
+    ci: toCiStatus(node.defaultBranchRef?.target?.statusCheckRollup?.state),
+  };
+}
+
+export function normalizeContributions(data: GqlContributions): ContributionCalendar {
+  const cal = data.viewer.contributionsCollection.contributionCalendar;
+  return {
+    total: cal.totalContributions,
+    weeks: cal.weeks.map((w) =>
+      w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount, weekday: d.weekday })),
+    ),
+  };
+}
+
+type RawRepoDetail = NonNullable<GqlRepoDetail["repository"]>;
+
+export function normalizeRepoDetail(repo: RawRepoDetail, readme: string | null): RepoDetail {
+  const target = repo.defaultBranchRef?.target ?? null;
+  const commits = (target?.history?.nodes ?? []).flatMap((c) =>
+    c
+      ? [
+          {
+            oid: c.oid,
+            shortOid: c.abbreviatedOid,
+            message: c.messageHeadline,
+            date: c.committedDate,
+            url: c.url,
+            author: c.author?.user?.login ?? c.author?.name ?? "inconnu",
+          },
+        ]
+      : [],
+  );
+
+  return {
+    name: repo.name,
+    owner: repo.owner.login,
+    nameWithOwner: repo.nameWithOwner,
+    url: repo.url,
+    description: repo.description,
+    homepageUrl: repo.homepageUrl || null,
+    visibility: toVisibility(repo.visibility),
+    isArchived: repo.isArchived,
+    isFork: repo.isFork,
+    stars: repo.stargazerCount,
+    forks: repo.forkCount,
+    pushedAt: repo.pushedAt,
+    topics: topics(repo.repositoryTopics.nodes),
+    defaultBranch: repo.defaultBranchRef?.name ?? null,
+    ci: toCiStatus(target?.statusCheckRollup?.state),
+    languages: toLanguages(repo.languages),
+    commits,
+    issues: repo.issues.nodes.flatMap((i) =>
+      i ? [{ number: i.number, title: i.title, url: i.url, createdAt: i.createdAt, author: i.author?.login ?? null }] : [],
+    ),
+    openIssuesCount: repo.issues.totalCount,
+    pullRequests: repo.pullRequests.nodes.flatMap((p) =>
+      p
+        ? [
+            {
+              number: p.number,
+              title: p.title,
+              url: p.url,
+              createdAt: p.createdAt,
+              author: p.author?.login ?? null,
+              isDraft: p.isDraft,
+            },
+          ]
+        : [],
+    ),
+    openPullRequestsCount: repo.pullRequests.totalCount,
+    releases: repo.releases.nodes.flatMap((r) =>
+      r && !r.isDraft
+        ? [{ name: r.name || r.tagName, tag: r.tagName, url: r.url, publishedAt: r.publishedAt, isPrerelease: r.isPrerelease }]
+        : [],
+    ),
+    readme,
+    fetchedAt: new Date().toISOString(),
+  };
+}
