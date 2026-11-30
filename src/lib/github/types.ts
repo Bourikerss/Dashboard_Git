@@ -259,6 +259,12 @@ export interface RepoDetail {
   pullRequests: IssueInfo[];
   openPullRequestsCount: number;
   releases: ReleaseInfo[];
-  readme: string | null;
+  readme: ReadmeFile | null;
   fetchedAt: string;
+}
+
+export interface ReadmeFile {
+  /** Chemin du README dans le dépôt (ex. "README.md", "docs/README.md"). */
+  path: string;
+  content: string;
 }

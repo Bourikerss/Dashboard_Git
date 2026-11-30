@@ -10,6 +10,7 @@ import type {
   GqlRepositoryVisibility,
   GqlStatusState,
   LanguageShare,
+  ReadmeFile,
   RepoDetail,
   RepoSummary,
   Visibility,
@@ -97,7 +98,7 @@ export function normalizeContributions(data: GqlContributions): ContributionCale
 
 type RawRepoDetail = NonNullable<GqlRepoDetail["repository"]>;
 
-export function normalizeRepoDetail(repo: RawRepoDetail, readme: string | null): RepoDetail {
+export function normalizeRepoDetail(repo: RawRepoDetail, readme: ReadmeFile | null): RepoDetail {
   const target = repo.defaultBranchRef?.target ?? null;
   const commits = (target?.history?.nodes ?? []).flatMap((c) =>
     c
@@ -159,4 +160,13 @@ export function normalizeRepoDetail(repo: RawRepoDetail, readme: string | null):
     readme,
     fetchedAt: new Date().toISOString(),
   };
+}
+
+/** Valide et décode la réponse REST `GET /repos/{o}/{r}/readme` (contenu base64). */
+export function parseReadme(body: unknown): ReadmeFile | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { path, content, encoding } = body as Record<string, unknown>;
+  if (typeof path !== "string" || typeof content !== "string") return null;
+  const text = encoding === "base64" ? Buffer.from(content, "base64").toString("utf8") : content;
+  return { path, content: text };
 }

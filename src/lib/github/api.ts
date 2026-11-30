@@ -1,9 +1,9 @@
 import "server-only";
 
 import { cached } from "@/lib/cache";
-import { gql, restGetRaw } from "./client";
+import { gql, restGet } from "./client";
 import { GitHubError } from "./errors";
-import { normalizeContributions, normalizeRepo, normalizeRepoDetail } from "./normalize";
+import { normalizeContributions, normalizeRepo, normalizeRepoDetail, parseReadme } from "./normalize";
 import { CONTRIBUTIONS_QUERY, REPO_DETAIL_QUERY, REPOS_PAGE_SIZE, REPOS_QUERY } from "./queries";
 import type {
   ContributionCalendar,
@@ -61,11 +61,11 @@ export function getRepoDetail(owner: string, name: string): Promise<RepoDetail> 
   return cached(`repo:${owner.toLowerCase()}/${name.toLowerCase()}`, async () => {
     const [data, readme] = await Promise.all([
       gql<GqlRepoDetail>(`repo ${owner}/${name}`, REPO_DETAIL_QUERY, { owner, name }),
-      restGetRaw(`readme ${owner}/${name}`, "GET /repos/{owner}/{repo}/readme", { owner, repo: name }),
+      restGet(`readme ${owner}/${name}`, "GET /repos/{owner}/{repo}/readme", { owner, repo: name }),
     ]);
     if (!data.repository) {
       throw new GitHubError("not_found", "Dépôt introuvable ou inaccessible avec ce token.", 404);
     }
-    return normalizeRepoDetail(data.repository, readme);
+    return normalizeRepoDetail(data.repository, parseReadme(readme));
   });
 }

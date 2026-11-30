@@ -138,28 +138,25 @@ export async function gql<T extends { rateLimit?: GqlRateLimit | null }>(
 }
 
 /**
- * GET REST renvoyant le corps brut (texte). Utilisé uniquement pour le README,
- * que GraphQL ne sait pas localiser de façon générique. Retourne null sur 404.
+ * GET REST (JSON). Utilisé uniquement pour le README, que GraphQL ne sait pas
+ * localiser de façon générique (nom, extension, dossier). Retourne null sur 404.
+ * Le corps est renvoyé en `unknown` : à valider par l'appelant.
  */
-export async function restGetRaw(
+export async function restGet(
   label: string,
   route: "GET /repos/{owner}/{repo}/readme",
   params: { owner: string; repo: string },
-): Promise<string | null> {
+): Promise<unknown> {
   const token = await getToken();
   try {
     return await withRetry(label, async () => {
       const res = await request(route, {
         ...params,
-        headers: {
-          authorization: `bearer ${token}`,
-          "user-agent": USER_AGENT,
-          accept: "application/vnd.github.raw+json",
-        },
+        headers: { authorization: `bearer ${token}`, "user-agent": USER_AGENT },
         request: { signal: AbortSignal.timeout(TIMEOUT_MS) },
       });
       const body: unknown = res.data;
-      return typeof body === "string" ? body : null;
+      return body;
     });
   } catch (err: unknown) {
     if (err instanceof GitHubError && err.kind === "not_found") return null;
