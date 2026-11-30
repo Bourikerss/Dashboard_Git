@@ -25,6 +25,7 @@ export function repo(overrides: Partial<RepoSummary> = {}): RepoSummary {
     topics: [],
     defaultBranch: "main",
     ci: "none",
+    siteUrl: null,
     ...overrides,
   };
 }

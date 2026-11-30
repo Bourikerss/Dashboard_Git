@@ -41,3 +41,14 @@ export function formatRelative(iso: string | null, now: number): string {
   if (abs < 86_400 * 365) return rtf.format(Math.round(diffSec / (86_400 * 30)), "month");
   return rtf.format(Math.round(diffSec / (86_400 * 365)), "year");
 }
+
+/** « bourikerss.github.io/portfolio » : URL lisible, sans schéma ni « / » final. */
+export function displayUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    const path = u.pathname === "/" ? "" : u.pathname.replace(/\/$/, "");
+    return `${u.host}${path}${u.search}`;
+  } catch {
+    return url;
+  }
+}

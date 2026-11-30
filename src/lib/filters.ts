@@ -21,6 +21,8 @@ export interface FilterState {
   owner: string; // "" = tous
   forks: boolean;
   archived: boolean;
+  /** Uniquement les dépôts qui publient un site. */
+  site: boolean;
   sort: SortKey;
   view: ViewMode;
 }
@@ -32,6 +34,7 @@ export const DEFAULT_FILTERS: FilterState = {
   owner: "",
   forks: false,
   archived: false,
+  site: false,
   sort: "pushed",
   view: "table",
 };
@@ -52,6 +55,7 @@ export function parseFilters(params: ParamReader): FilterState {
     owner: params.get("owner") ?? "",
     forks: params.get("forks") === "1",
     archived: params.get("archived") === "1",
+    site: params.get("site") === "1",
     sort: oneOf(params.get("sort"), SORT_KEYS, DEFAULT_FILTERS.sort),
     view: oneOf(params.get("view"), VIEWS, DEFAULT_FILTERS.view),
   };
@@ -66,6 +70,7 @@ export function serializeFilters(state: FilterState): string {
   if (state.owner) p.set("owner", state.owner);
   if (state.forks) p.set("forks", "1");
   if (state.archived) p.set("archived", "1");
+  if (state.site) p.set("site", "1");
   if (state.sort !== DEFAULT_FILTERS.sort) p.set("sort", state.sort);
   if (state.view !== DEFAULT_FILTERS.view) p.set("view", state.view);
   return p.toString();
@@ -101,6 +106,7 @@ export function applyFilters(repos: readonly RepoSummary[], f: FilterState): Rep
     .filter((r) => {
       if (!f.forks && r.isFork) return false;
       if (!f.archived && r.isArchived) return false;
+      if (f.site && !r.siteUrl) return false;
       if (f.vis === "public" && r.visibility !== "public") return false;
       if (f.vis === "private" && r.visibility === "public") return false;
       if (f.lang === NO_LANGUAGE && r.primaryLanguage) return false;

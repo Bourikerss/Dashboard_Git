@@ -4,6 +4,7 @@ import type {
   CiStatus,
   ContributionCalendar,
   GqlContributions,
+  GqlDeploymentFields,
   GqlLanguageConnection,
   GqlRepoDetail,
   GqlRepoNode,
@@ -40,6 +41,41 @@ export function toCiStatus(state: GqlStatusState | null | undefined): CiStatus {
     default:
       return "none";
   }
+}
+
+/** URL http(s) valide, sinon null (accepte « exemple.fr » sans schéma). */
+export function safeHttpUrl(raw: string | null | undefined): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+const SITE_OK_STATES = new Set(["SUCCESS", "ACTIVE"]);
+const PREVIEW_ENVIRONMENT = /preview|staging|dev|test/i;
+
+/**
+ * Adresse du site publié par le dépôt :
+ * 1. le champ « Website » du dépôt s'il est renseigné ;
+ * 2. sinon le déploiement réussi le plus récent (GitHub Pages, Vercel, Netlify…),
+ *    en ignorant les environnements de prévisualisation (adresses éphémères).
+ */
+export function pickSiteUrl(fields: GqlDeploymentFields): string | null {
+  const homepage = safeHttpUrl(fields.homepageUrl);
+  if (homepage) return homepage;
+  const deployments = fields.deployments?.nodes ?? [];
+  for (let i = deployments.length - 1; i >= 0; i--) {
+    const d = deployments[i];
+    if (!d?.latestStatus || !SITE_OK_STATES.has(d.latestStatus.state)) continue;
+    if (PREVIEW_ENVIRONMENT.test(d.environment ?? "")) continue;
+    const url = safeHttpUrl(d.latestStatus.environmentUrl);
+    if (url) return url;
+  }
+  return null;
 }
 
 export function toLanguages(conn: GqlLanguageConnection | null): LanguageShare[] {
@@ -83,6 +119,7 @@ export function normalizeRepo(node: GqlRepoNode): RepoSummary {
     topics: topics(node.repositoryTopics.nodes),
     defaultBranch: node.defaultBranchRef?.name ?? null,
     ci: toCiStatus(node.defaultBranchRef?.target?.statusCheckRollup?.state),
+    siteUrl: pickSiteUrl(node),
   };
 }
 
@@ -121,7 +158,7 @@ export function normalizeRepoDetail(repo: RawRepoDetail, readme: ReadmeFile | nu
     nameWithOwner: repo.nameWithOwner,
     url: repo.url,
     description: repo.description,
-    homepageUrl: repo.homepageUrl || null,
+    siteUrl: pickSiteUrl(repo),
     visibility: toVisibility(repo.visibility),
     isArchived: repo.isArchived,
     isFork: repo.isFork,

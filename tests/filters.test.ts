@@ -47,6 +47,12 @@ describe("applyFilters", () => {
     expect(names(applyFilters(repos, { ...DEFAULT_FILTERS, q: "vieux", archived: true }))).toEqual(["old"]);
   });
 
+  it("filtre « avec un site »", () => {
+    const withSite = [...repos, repo({ name: "site", siteUrl: "https://me.github.io/site/" })];
+    expect(names(applyFilters(withSite, { ...DEFAULT_FILTERS, site: true }))).toEqual(["site"]);
+    expect(serializeFilters({ ...DEFAULT_FILTERS, site: true })).toBe("site=1");
+  });
+
   it("filtre visibilité, langage et propriétaire", () => {
     expect(names(applyFilters(repos, { ...DEFAULT_FILTERS, vis: "private" }))).toEqual(["beta"]);
     expect(names(applyFilters(repos, { ...DEFAULT_FILTERS, lang: "Python" }))).toEqual(["beta"]);

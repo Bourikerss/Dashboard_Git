@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CiBadge, DormantBadge, TagBadge, TopicChip, VisibilityBadge } from "@/components/Badges";
+import { CiBadge, DormantBadge, SiteLink, TagBadge, TopicChip, VisibilityBadge } from "@/components/Badges";
 import { ErrorPanel } from "@/components/ErrorPanel";
 import { Footer } from "@/components/Footer";
 import { LanguageChart } from "@/components/LanguageChart";
 import { Markdown } from "@/components/Markdown";
 import { RefreshButton } from "@/components/RefreshButton";
-import { formatDate, formatNumber, formatRelative } from "@/lib/format";
+import { displayUrl, formatDate, formatNumber, formatRelative } from "@/lib/format";
 import { getDashboardData, getRepoDetail } from "@/lib/github/api";
 import { GitHubError } from "@/lib/github/errors";
 import { requireAuth } from "@/lib/require-auth";
@@ -117,6 +117,14 @@ export default async function RepoPage({ params }: PageProps<"/repo/[owner]/[nam
           {isDormant(repo.pushedAt, now) && <DormantBadge empty={repo.pushedAt === null} />}
         </div>
         {repo.description && <p className="text-muted">{repo.description}</p>}
+        {repo.siteUrl && (
+          <div className="flex flex-wrap items-center gap-3 py-1">
+            <SiteLink url={repo.siteUrl} size="md" />
+            <a href={repo.siteUrl} target="_blank" rel="noreferrer noopener" className="text-sm break-all text-muted hover:underline">
+              {displayUrl(repo.siteUrl)}
+            </a>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           <span>★ {formatNumber(repo.stars)} étoiles</span>
           <span>⑂ {formatNumber(repo.forks)} forks</span>
@@ -125,11 +133,6 @@ export default async function RepoPage({ params }: PageProps<"/repo/[owner]/[nam
           <a href={repo.url} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">
             Voir sur GitHub ↗
           </a>
-          {repo.homepageUrl && (
-            <a href={repo.homepageUrl} target="_blank" rel="noreferrer noopener" className="text-accent hover:underline">
-              Site ↗
-            </a>
-          )}
         </div>
         {repo.topics.length > 0 && (
           <div className="flex flex-wrap gap-1">

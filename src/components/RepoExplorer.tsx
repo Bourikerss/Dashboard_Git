@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { CiBadge, DormantBadge, LanguageDot, TagBadge, TopicChip, VisibilityBadge } from "@/components/Badges";
+import { CiBadge, DormantBadge, LanguageDot, SiteLink, TagBadge, TopicChip, VisibilityBadge } from "@/components/Badges";
 import {
   applyFilters,
   filterOptions,
@@ -154,12 +154,16 @@ export function RepoExplorer({ repos, viewer, now }: Props) {
           <input type="checkbox" checked={filters.archived} onChange={(e) => update({ archived: e.target.checked })} />
           Archivés
         </label>
+        <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm">
+          <input type="checkbox" checked={filters.site} onChange={(e) => update({ site: e.target.checked })} />
+          Avec un site
+        </label>
         {hasActiveFilter && (
           <button
             type="button"
             onClick={() => {
               setQuery("");
-              update({ q: "", vis: "all", lang: "", owner: "", forks: false, archived: false });
+              update({ q: "", vis: "all", lang: "", owner: "", forks: false, archived: false, site: false });
             }}
             className="h-9 px-2 text-sm text-accent hover:underline"
           >
@@ -207,10 +211,11 @@ function StatusBadges({ repo, now }: { repo: RepoSummary; now: number }) {
 function RepoTable({ repos, now }: { repos: RepoSummary[]; now: number }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-      <table className="w-full min-w-[960px] text-sm">
+      <table className="w-full min-w-[1080px] text-sm">
         <thead className="border-b border-border text-left text-xs text-muted">
           <tr>
             <th className="px-4 py-2.5 font-medium">Dépôt</th>
+            <th className="px-3 py-2.5 font-medium">Site</th>
             <th className="px-3 py-2.5 font-medium">Langage</th>
             <th className="px-3 py-2.5 text-right font-medium">Étoiles</th>
             <th className="px-3 py-2.5 text-right font-medium">Forks</th>
@@ -249,6 +254,9 @@ function RepoTable({ repos, now }: { repos: RepoSummary[]; now: number }) {
                     ))}
                   </div>
                 )}
+              </td>
+              <td className="px-3 py-3">
+                {r.siteUrl ? <SiteLink url={r.siteUrl} /> : <span className="text-muted">—</span>}
               </td>
               <td className="px-3 py-3">
                 {r.primaryLanguage ? <LanguageDot name={r.primaryLanguage.name} color={r.primaryLanguage.color} /> : <span className="text-muted">—</span>}
@@ -291,6 +299,7 @@ function RepoCards({ repos, now }: { repos: RepoSummary[]; now: number }) {
             </div>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {r.siteUrl && <SiteLink url={r.siteUrl} />}
             <CiBadge status={r.ci} />
             <StatusBadges repo={r} now={now} />
           </div>

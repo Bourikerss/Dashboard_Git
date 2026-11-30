@@ -1,3 +1,4 @@
+import { displayUrl } from "@/lib/format";
 import type { CiStatus, Visibility } from "@/lib/github/types";
 
 const base = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap";
@@ -63,5 +64,23 @@ export function LanguageDot({ name, color }: { name: string; color: string | nul
       />
       {name}
     </span>
+  );
+}
+
+/** Lien principal vers le site publié par le dépôt. */
+export function SiteLink({ url, size = "sm" }: { url: string; size?: "sm" | "md" }) {
+  const cls = size === "md" ? "h-9 px-3.5 text-sm" : "h-7 px-2.5 text-xs";
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer noopener"
+      title={displayUrl(url)}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent font-medium whitespace-nowrap text-white hover:opacity-90 dark:text-black ${cls}`}
+    >
+      <span aria-hidden>🌐</span>
+      Voir le site
+      <span aria-hidden>↗</span>
+    </a>
   );
 }

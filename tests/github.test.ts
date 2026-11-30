@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { redact } from "@/lib/github/errors";
-import { normalizeRepo, toCiStatus } from "@/lib/github/normalize";
+import { normalizeRepo, pickSiteUrl, safeHttpUrl, toCiStatus } from "@/lib/github/normalize";
 import { isRateLimit, retryDelayMs } from "@/lib/github/retry";
 import type { GqlRepoNode } from "@/lib/github/types";
 
@@ -56,11 +56,45 @@ describe("normalize", () => {
       pullRequests: { totalCount: 0 },
       languages: { totalSize: 0, edges: [] },
       defaultBranchRef: null,
+      homepageUrl: null,
+      deployments: { nodes: [] },
     };
     const r = normalizeRepo(node);
     expect(r.pushedAt).toBeNull();
     expect(r.ci).toBe("none");
     expect(r.defaultBranch).toBeNull();
     expect(r.visibility).toBe("private");
+    expect(r.siteUrl).toBeNull();
+  });
+});
+
+describe("pickSiteUrl", () => {
+  const dep = (environment: string, state: string, environmentUrl: string | null) => ({
+    environment,
+    latestStatus: { state, environmentUrl },
+  });
+
+  it("priorité au champ Website du dépôt (schéma ajouté si absent)", () => {
+    expect(pickSiteUrl({ homepageUrl: "monsite.fr", deployments: null })).toBe("https://monsite.fr/");
+    expect(
+      pickSiteUrl({ homepageUrl: "https://a.dev", deployments: { nodes: [dep("github-pages", "SUCCESS", "https://b.dev")] } }),
+    ).toBe("https://a.dev/");
+  });
+
+  it("sinon le déploiement réussi le plus récent, hors préproduction", () => {
+    const nodes = [
+      dep("github-pages", "SUCCESS", "https://old.example/"),
+      dep("github-pages", "INACTIVE", null),
+      dep("Production", "SUCCESS", "https://prod.example/"),
+      dep("Preview", "SUCCESS", "https://preview-123.example/"),
+      dep("Production", "FAILURE", "https://broken.example/"),
+    ];
+    expect(pickSiteUrl({ homepageUrl: "", deployments: { nodes } })).toBe("https://prod.example/");
+  });
+
+  it("aucun site : null ; URL non http(s) ignorée", () => {
+    expect(pickSiteUrl({ homepageUrl: null, deployments: { nodes: [] } })).toBeNull();
+    expect(pickSiteUrl({ homepageUrl: "javascript:alert(1)", deployments: null })).toBeNull();
+    expect(safeHttpUrl("ftp://x.y")).toBeNull();
   });
 });

@@ -33,7 +33,17 @@ export type GqlStatusState = "SUCCESS" | "FAILURE" | "ERROR" | "PENDING" | "EXPE
 
 export type GqlRepositoryVisibility = "PUBLIC" | "PRIVATE" | "INTERNAL";
 
-export interface GqlRepoNode {
+export interface GqlDeployment {
+  environment: string | null;
+  latestStatus: { state: string; environmentUrl: string | null } | null;
+}
+
+export interface GqlDeploymentFields {
+  homepageUrl: string | null;
+  deployments: { nodes: Array<GqlDeployment | null> } | null;
+}
+
+export interface GqlRepoNode extends GqlDeploymentFields {
   id: string;
   name: string;
   nameWithOwner: string;
@@ -116,12 +126,11 @@ export interface GqlRelease {
 }
 
 export interface GqlRepoDetail {
-  repository: {
+  repository: (GqlDeploymentFields & {
     name: string;
     nameWithOwner: string;
     url: string;
     description: string | null;
-    homepageUrl: string | null;
     visibility: GqlRepositoryVisibility;
     isArchived: boolean;
     isFork: boolean;
@@ -142,7 +151,7 @@ export interface GqlRepoDetail {
         history?: { nodes: Array<GqlCommitNode | null> };
       } | null;
     } | null;
-  } | null;
+  }) | null;
   rateLimit: GqlRateLimit | null;
 }
 
@@ -182,6 +191,8 @@ export interface RepoSummary {
   topics: string[];
   defaultBranch: string | null;
   ci: CiStatus;
+  /** Adresse du site publié par le dépôt (homepage ou dernier déploiement réussi), sinon null. */
+  siteUrl: string | null;
 }
 
 export interface ContributionDay {
@@ -243,7 +254,7 @@ export interface RepoDetail {
   nameWithOwner: string;
   url: string;
   description: string | null;
-  homepageUrl: string | null;
+  siteUrl: string | null;
   visibility: Visibility;
   isArchived: boolean;
   isFork: boolean;

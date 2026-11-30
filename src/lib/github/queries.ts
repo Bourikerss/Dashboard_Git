@@ -9,6 +9,20 @@ const RATE_LIMIT = /* GraphQL */ `
   }
 `;
 
+/** Derniers déploiements (GitHub Pages, Vercel, Netlify…) : on en tire l'adresse du site publié. */
+const DEPLOYMENTS = /* GraphQL */ `
+  homepageUrl
+  deployments(last: 10) {
+    nodes {
+      environment
+      latestStatus {
+        state
+        environmentUrl
+      }
+    }
+  }
+`;
+
 const LANGUAGES = /* GraphQL */ `
   languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
     totalSize
@@ -62,6 +76,7 @@ function reposQuery(mode: "viewer" | "public"): string {
           nameWithOwner
           url
           description
+          ${DEPLOYMENTS}
           visibility
           isFork
           isArchived
@@ -151,7 +166,7 @@ export const REPO_DETAIL_QUERY = /* GraphQL */ `
       nameWithOwner
       url
       description
-      homepageUrl
+      ${DEPLOYMENTS}
       visibility
       isArchived
       isFork

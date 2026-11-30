@@ -6,6 +6,7 @@ import { KpiGrid } from "@/components/KpiGrid";
 import { LanguageChart } from "@/components/LanguageChart";
 import { RefreshButton } from "@/components/RefreshButton";
 import { RepoExplorer } from "@/components/RepoExplorer";
+import { SitesGrid } from "@/components/SitesGrid";
 import { getDashboardData } from "@/lib/github/api";
 import { GitHubError } from "@/lib/github/errors";
 import { requireAuth } from "@/lib/require-auth";
@@ -60,6 +61,8 @@ export default async function HomePage() {
         </div>
         <RefreshButton fetchedAt={data.fetchedAt} />
       </div>
+
+      <SitesGrid repos={data.repos} now={now} />
 
       <KpiGrid kpis={kpis} />
 
