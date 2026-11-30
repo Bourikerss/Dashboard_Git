@@ -10,7 +10,7 @@ interface Tile {
 export function KpiGrid({ kpis }: { kpis: Kpis }) {
   const visibility = [
     `${formatNumber(kpis.public)} public${kpis.public > 1 ? "s" : ""}`,
-    `${formatNumber(kpis.private)} privé${kpis.private > 1 ? "s" : ""}`,
+    ...(kpis.private ? [`${formatNumber(kpis.private)} privé${kpis.private > 1 ? "s" : ""}`] : []),
     ...(kpis.internal ? [`${formatNumber(kpis.internal)} interne${kpis.internal > 1 ? "s" : ""}`] : []),
   ].join(" · ");
 

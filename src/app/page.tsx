@@ -9,10 +9,9 @@ import { RepoExplorer } from "@/components/RepoExplorer";
 import { getDashboardData } from "@/lib/github/api";
 import { GitHubError } from "@/lib/github/errors";
 import { requireAuth } from "@/lib/require-auth";
+import { IS_STATIC_SITE } from "@/lib/site-mode";
 import type { DashboardData } from "@/lib/github/types";
 import { aggregateLanguages, computeKpis } from "@/lib/stats";
-
-export const dynamic = "force-dynamic";
 
 function Panel({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
@@ -29,7 +28,8 @@ export default async function HomePage() {
   try {
     data = await getDashboardData();
   } catch (err: unknown) {
-    if (err instanceof GitHubError) {
+    // Site statique : une erreur doit faire échouer le build (l'ancienne version reste en ligne).
+    if (err instanceof GitHubError && !IS_STATIC_SITE) {
       return (
         <main className="space-y-6">
           <div className="flex justify-end">
@@ -54,7 +54,8 @@ export default async function HomePage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Vue d&apos;ensemble</h1>
           <p className="text-sm text-muted">
-            Dépôts de <span className="font-medium text-text">{data.viewer}</span> et de ses organisations
+            {IS_STATIC_SITE ? "Dépôts publics de " : "Dépôts de "}
+            <span className="font-medium text-text">{data.viewer}</span> et de ses organisations
           </p>
         </div>
         <RefreshButton fetchedAt={data.fetchedAt} />
@@ -67,11 +68,15 @@ export default async function HomePage() {
           <LanguageChart languages={languages} />
         </Panel>
         <Panel title="Activité des 12 derniers mois">
-          <ContributionHeatmap calendar={data.contributions} />
+          {data.contributions ? (
+            <ContributionHeatmap calendar={data.contributions} />
+          ) : (
+            <p className="py-10 text-center text-sm text-muted">Activité indisponible.</p>
+          )}
         </Panel>
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-surface-2" />}>
         <RepoExplorer repos={data.repos} viewer={data.viewer} now={now} />
       </Suspense>
 

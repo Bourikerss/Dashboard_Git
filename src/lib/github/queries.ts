@@ -24,15 +24,31 @@ const LANGUAGES = /* GraphQL */ `
 
 export const REPOS_PAGE_SIZE = 50;
 
-export const REPOS_QUERY = /* GraphQL */ `
-  query DashboardRepos($first: Int!, $after: String) {
-    viewer {
+/**
+ * Deux variantes de la même requête, avec une réponse de forme identique (alias `viewer`) :
+ * - serveur : l'utilisateur du token, dépôts publics ET privés ;
+ * - site statique : un utilisateur donné par son login, dépôts PUBLICS uniquement.
+ */
+function reposQuery(mode: "viewer" | "public"): string {
+  const header =
+    mode === "viewer"
+      ? `query DashboardRepos($first: Int!, $after: String) {
+    viewer {`
+      : `query PublicRepos($login: String!, $first: Int!, $after: String) {
+    viewer: user(login: $login) {`;
+  const filters =
+    mode === "viewer"
+      ? `ownerAffiliations: [OWNER, ORGANIZATION_MEMBER]
+        affiliations: [OWNER, ORGANIZATION_MEMBER]`
+      : `ownerAffiliations: [OWNER, ORGANIZATION_MEMBER]
+        privacy: PUBLIC`;
+  return /* GraphQL */ `
+  ${header}
       login
       repositories(
         first: $first
         after: $after
-        ownerAffiliations: [OWNER, ORGANIZATION_MEMBER]
-        affiliations: [OWNER, ORGANIZATION_MEMBER]
+        ${filters}
         orderBy: { field: PUSHED_AT, direction: DESC }
       ) {
         totalCount
@@ -92,10 +108,20 @@ export const REPOS_QUERY = /* GraphQL */ `
     ${RATE_LIMIT}
   }
 `;
+}
 
-export const CONTRIBUTIONS_QUERY = /* GraphQL */ `
-  query DashboardContributions {
-    viewer {
+export const REPOS_QUERY = reposQuery("viewer");
+export const PUBLIC_REPOS_QUERY = reposQuery("public");
+
+function contributionsQuery(mode: "viewer" | "public"): string {
+  const header =
+    mode === "viewer"
+      ? `query DashboardContributions {
+    viewer {`
+      : `query PublicContributions($login: String!) {
+    viewer: user(login: $login) {`;
+  return /* GraphQL */ `
+  ${header}
       login
       contributionsCollection {
         contributionCalendar {
@@ -113,6 +139,10 @@ export const CONTRIBUTIONS_QUERY = /* GraphQL */ `
     ${RATE_LIMIT}
   }
 `;
+}
+
+export const CONTRIBUTIONS_QUERY = contributionsQuery("viewer");
+export const PUBLIC_CONTRIBUTIONS_QUERY = contributionsQuery("public");
 
 export const REPO_DETAIL_QUERY = /* GraphQL */ `
   query RepoDetail($owner: String!, $name: String!) {

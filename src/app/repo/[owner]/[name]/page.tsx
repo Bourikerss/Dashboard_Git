@@ -7,13 +7,23 @@ import { LanguageChart } from "@/components/LanguageChart";
 import { Markdown } from "@/components/Markdown";
 import { RefreshButton } from "@/components/RefreshButton";
 import { formatDate, formatNumber, formatRelative } from "@/lib/format";
-import { getRepoDetail } from "@/lib/github/api";
+import { getDashboardData, getRepoDetail } from "@/lib/github/api";
 import { GitHubError } from "@/lib/github/errors";
 import { requireAuth } from "@/lib/require-auth";
+import { IS_STATIC_SITE } from "@/lib/site-mode";
 import type { IssueInfo, RepoDetail } from "@/lib/github/types";
 import { isDormant } from "@/lib/stats";
 
-export const dynamic = "force-dynamic";
+/**
+ * Site statique : une page par dépôt public, générée au build.
+ * Mode serveur : pas de génération au build, rendu à la demande (données en direct).
+ */
+export const generateStaticParams = IS_STATIC_SITE
+  ? async (): Promise<Array<{ owner: string; name: string }>> => {
+      const { repos } = await getDashboardData();
+      return repos.map((r) => ({ owner: r.owner, name: r.name }));
+    }
+  : undefined;
 
 export async function generateMetadata({ params }: PageProps<"/repo/[owner]/[name]">) {
   const { owner, name } = await params;
@@ -69,7 +79,7 @@ export default async function RepoPage({ params }: PageProps<"/repo/[owner]/[nam
   try {
     repo = await getRepoDetail(owner, name);
   } catch (err: unknown) {
-    if (err instanceof GitHubError) {
+    if (err instanceof GitHubError && !IS_STATIC_SITE) {
       if (err.kind === "not_found") notFound();
       return (
         <main className="space-y-6">

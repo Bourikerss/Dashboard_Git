@@ -206,7 +206,8 @@ export interface RateLimitInfo {
 export interface DashboardData {
   viewer: string;
   repos: RepoSummary[];
-  contributions: ContributionCalendar;
+  /** null si indisponible (site statique uniquement). */
+  contributions: ContributionCalendar | null;
   fetchedAt: string;
 }
 
