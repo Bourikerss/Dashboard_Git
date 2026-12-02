@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cached } from "@/lib/cache";
+import { isHiddenRepo } from "@/lib/hidden-repos";
 import { IS_STATIC_SITE } from "@/lib/site-mode";
 import { gql, restGet } from "./client";
 import { GitHubError } from "./errors";
@@ -52,7 +53,8 @@ async function fetchAllRepos(): Promise<{ viewer: string; repos: RepoSummary[] }
     const conn = data.viewer.repositories;
     for (const node of conn.nodes) {
       // Site statique public : jamais de dépôt privé, même si le token y a accès.
-      if (node && (!IS_STATIC_SITE || node.visibility === "PUBLIC")) repos.push(normalizeRepo(node));
+      if (!node || isHiddenRepo(node.name)) continue;
+      if (!IS_STATIC_SITE || node.visibility === "PUBLIC") repos.push(normalizeRepo(node));
     }
     if (!conn.pageInfo.hasNextPage || !conn.pageInfo.endCursor) break;
     after = conn.pageInfo.endCursor;
@@ -86,7 +88,7 @@ export function getDashboardData(): Promise<DashboardData> {
 const SEGMENT = /^[A-Za-z0-9_.-]{1,100}$/;
 
 export function getRepoDetail(owner: string, name: string): Promise<RepoDetail> {
-  if (!SEGMENT.test(owner) || !SEGMENT.test(name)) {
+  if (!SEGMENT.test(owner) || !SEGMENT.test(name) || isHiddenRepo(name)) {
     return Promise.reject(new GitHubError("not_found", "Nom de dépôt invalide.", 404));
   }
   return cached(`repo:${owner.toLowerCase()}/${name.toLowerCase()}`, async () => {

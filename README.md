@@ -118,6 +118,7 @@ Ensuite, chaque `git push` sur `main` redéploie le site automatiquement.
 - **Cache** mémoire de 5 minutes, partagé par toutes les pages. Le bouton **Rafraîchir** le vide et recharge la page.
 - **Rate limit** : le quota GraphQL restant et l'heure de réinitialisation s'affichent dans le pied de page. En cas de 403/429, l'application réessaie avec un délai (en-têtes `retry-after` / `x-ratelimit-reset`, sinon 1 s, 2 s, 4 s).
 - La répartition des langages exclut les forks (ce n'est pas ton code).
+- **Dépôts masqués** : les dépôts listés dans [`src/lib/hidden-repos.ts`](src/lib/hidden-repos.ts) n'apparaissent nulle part (liste, KPIs, graphes, sites, fiches). Ajoute ou retire un nom puis pousse sur `main` pour mettre le site à jour.
 
 ## Scripts
 
