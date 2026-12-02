@@ -28,7 +28,7 @@ export function RefreshButton({ fetchedAt }: { fetchedAt?: string }) {
         type="button"
         disabled={pending}
         onClick={() => startTransition(() => refreshData())}
-        className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm font-medium hover:bg-surface-2 disabled:opacity-60"
+        className="inline-flex h-9 items-center gap-2 rounded border border-border bg-surface px-3 text-sm font-medium hover:bg-surface-2 disabled:opacity-60"
       >
         <span aria-hidden className={pending ? "inline-block animate-spin" : "inline-block"}>
           ↻

@@ -16,8 +16,8 @@ import { aggregateLanguages, computeKpis } from "@/lib/stats";
 
 function Panel({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-xl border border-border bg-surface p-4 ${className}`}>
-      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
+    <section className={`min-w-0 rounded-md border border-border bg-surface p-5 ${className}`}>
+      <h2 className="font-display mb-4 text-lg font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -50,38 +50,43 @@ export default async function HomePage() {
   const languages = aggregateLanguages(data.repos);
 
   return (
-    <main className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Vue d&apos;ensemble</h1>
-          <p className="text-sm text-muted">
-            {IS_STATIC_SITE ? "Dépôts publics de " : "Dépôts de "}
-            <span className="font-medium text-text">{data.viewer}</span> et de ses organisations
-          </p>
+    <main className="space-y-20">
+      <SitesGrid repos={data.repos} viewer={data.viewer} now={now} />
+
+      <section aria-labelledby="repos-title" className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 id="repos-title" className="font-display text-4xl font-bold">
+              Tous les dépôts
+            </h2>
+            <p className="text-muted">
+              {IS_STATIC_SITE ? "Dépôts publics de " : "Dépôts de "}
+              {data.viewer} et de ses organisations.
+            </p>
+          </div>
+          <RefreshButton fetchedAt={data.fetchedAt} />
         </div>
-        <RefreshButton fetchedAt={data.fetchedAt} />
-      </div>
 
-      <SitesGrid repos={data.repos} now={now} />
+        <KpiGrid kpis={kpis} />
 
-      <KpiGrid kpis={kpis} />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <Panel title="Langages">
+            <p className="-mt-3 mb-3 text-xs text-muted">Part du code en octets, forks exclus.</p>
+            <LanguageChart languages={languages} />
+          </Panel>
+          <Panel title="Activité sur 12 mois">
+            {data.contributions ? (
+              <ContributionHeatmap calendar={data.contributions} />
+            ) : (
+              <p className="py-10 text-center text-sm text-muted">Activité indisponible.</p>
+            )}
+          </Panel>
+        </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Panel title="Langages (octets de code, hors forks)">
-          <LanguageChart languages={languages} />
-        </Panel>
-        <Panel title="Activité des 12 derniers mois">
-          {data.contributions ? (
-            <ContributionHeatmap calendar={data.contributions} />
-          ) : (
-            <p className="py-10 text-center text-sm text-muted">Activité indisponible.</p>
-          )}
-        </Panel>
-      </div>
-
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-surface-2" />}>
-        <RepoExplorer repos={data.repos} viewer={data.viewer} now={now} />
-      </Suspense>
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-md bg-surface-2" />}>
+          <RepoExplorer repos={data.repos} viewer={data.viewer} now={now} />
+        </Suspense>
+      </section>
 
       <Footer />
     </main>

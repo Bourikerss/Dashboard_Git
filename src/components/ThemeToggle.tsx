@@ -26,7 +26,7 @@ export function ThemeToggle() {
   const current = mounted ? (theme ?? "system") : "system";
 
   return (
-    <div role="radiogroup" aria-label="Thème" className="flex rounded-lg border border-border bg-surface p-0.5 text-xs">
+    <div role="radiogroup" aria-label="Thème" className="flex rounded border border-border bg-surface p-0.5 text-xs">
       {OPTIONS.map((opt) => (
         <button
           key={opt.value}

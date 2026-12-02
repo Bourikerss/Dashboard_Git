@@ -24,14 +24,17 @@ export function KpiGrid({ kpis }: { kpis: Kpis }) {
   ];
 
   return (
-    <section aria-label="Indicateurs clés" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <dl
+      aria-label="Indicateurs clés"
+      className="grid grid-cols-2 gap-y-6 border-y border-border py-6 sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-border"
+    >
       {tiles.map((t) => (
-        <div key={t.label} className="rounded-xl border border-border bg-surface p-4">
-          <div className="text-xs font-medium text-muted">{t.label}</div>
-          <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{formatNumber(t.value)}</div>
-          {t.hint && <div className="mt-0.5 truncate text-xs text-muted">{t.hint}</div>}
+        <div key={t.label} className="min-w-0 px-1 lg:px-5 lg:first:pl-0">
+          <dt className="text-sm text-muted">{t.label}</dt>
+          <dd className="font-display mt-1 text-4xl font-bold tabular-nums">{formatNumber(t.value)}</dd>
+          {t.hint && <dd className="mt-1 truncate text-xs text-muted">{t.hint}</dd>}
         </div>
       ))}
-    </section>
+    </dl>
   );
 }

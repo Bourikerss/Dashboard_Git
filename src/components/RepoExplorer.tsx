@@ -25,7 +25,7 @@ const SORT_LABELS: Record<SortKey, string> = {
 };
 
 const control =
-  "h-9 rounded-lg border border-border bg-surface px-3 text-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
+  "h-9 rounded border border-border bg-surface px-3 text-sm text-text outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
 
 interface Props {
   repos: RepoSummary[];
@@ -64,12 +64,12 @@ export function RepoExplorer({ repos, viewer, now }: Props) {
   const hasActiveFilter = serializeFilters({ ...filters, q: query, sort: "pushed", view: "table" }) !== "";
 
   return (
-    <section aria-labelledby="repos-title" className="space-y-4">
+    <section aria-labelledby="repos-list-title" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="repos-title" className="text-lg font-semibold">
-            Dépôts
-          </h2>
+          <h3 id="repos-list-title" className="font-display text-2xl font-bold">
+            Liste
+          </h3>
           <p className="text-sm text-muted">
             {formatNumber(visible.length)} affiché{visible.length > 1 ? "s" : ""} sur {formatNumber(repos.length)}
             {hidden.forks + hidden.archived > 0 &&
@@ -81,7 +81,7 @@ export function RepoExplorer({ repos, viewer, now }: Props) {
                 .join(", ")}`}
           </p>
         </div>
-        <div role="radiogroup" aria-label="Affichage" className="flex rounded-lg border border-border bg-surface p-0.5 text-sm">
+        <div role="radiogroup" aria-label="Affichage" className="flex rounded border border-border bg-surface p-0.5 text-sm">
           {(["table", "cards"] as const).map((v) => (
             <button
               key={v}
@@ -146,15 +146,15 @@ export function RepoExplorer({ repos, viewer, now }: Props) {
             </option>
           ))}
         </select>
-        <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm">
+        <label className="inline-flex h-9 items-center gap-2 rounded border border-border bg-surface px-3 text-sm">
           <input type="checkbox" checked={filters.forks} onChange={(e) => update({ forks: e.target.checked })} />
           Forks
         </label>
-        <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm">
+        <label className="inline-flex h-9 items-center gap-2 rounded border border-border bg-surface px-3 text-sm">
           <input type="checkbox" checked={filters.archived} onChange={(e) => update({ archived: e.target.checked })} />
           Archivés
         </label>
-        <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm">
+        <label className="inline-flex h-9 items-center gap-2 rounded border border-border bg-surface px-3 text-sm">
           <input type="checkbox" checked={filters.site} onChange={(e) => update({ site: e.target.checked })} />
           Avec un site
         </label>
@@ -187,7 +187,7 @@ export function RepoExplorer({ repos, viewer, now }: Props) {
 
 function EmptyList({ title, text }: { title: string; text: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-border bg-surface px-6 py-12 text-center">
+    <div className="rounded-md border border-dashed border-border bg-surface px-6 py-12 text-center">
       <p className="font-medium">{title}</p>
       <p className="mt-1 text-sm text-muted">{text}</p>
     </div>
@@ -210,7 +210,7 @@ function StatusBadges({ repo, now }: { repo: RepoSummary; now: number }) {
 
 function RepoTable({ repos, now }: { repos: RepoSummary[]; now: number }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+    <div className="overflow-x-auto rounded-md border border-border bg-surface">
       <table className="w-full min-w-[1080px] text-sm">
         <thead className="border-b border-border text-left text-xs text-muted">
           <tr>
@@ -283,7 +283,7 @@ function RepoCards({ repos, now }: { repos: RepoSummary[]; now: number }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {repos.map((r) => (
-        <li key={r.id} className="flex flex-col rounded-xl border border-border bg-surface p-4">
+        <li key={r.id} className="flex flex-col rounded-md border border-border bg-surface p-4">
           <div className="flex items-start justify-between gap-2">
             <Link href={detailHref(r)} className="min-w-0 truncate font-medium text-accent hover:underline">
               {r.nameWithOwner}

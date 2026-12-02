@@ -21,7 +21,7 @@ export function ErrorPanel({
 }) {
   const hint = kind ? HINTS[kind] : undefined;
   return (
-    <div role="alert" className="rounded-xl border border-danger/40 bg-surface p-6">
+    <div role="alert" className="rounded-md border border-danger/40 bg-surface p-6">
       <p className="font-semibold text-danger">
         <span aria-hidden>⚠ </span>
         {title}

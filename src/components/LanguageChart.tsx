@@ -14,7 +14,7 @@ function LanguageTooltip({ active, payload }: TooltipContentProps) {
   const row = payload?.[0]?.payload as Row | undefined;
   if (!active || !row) return null;
   return (
-    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs shadow-lg">
+    <div className="rounded border border-border bg-surface px-3 py-2 text-xs shadow-lg">
       <div className="font-medium text-text">{row.name}</div>
       <div className="text-muted">
         {formatPercent(row.share)} · {formatBytes(row.bytes)}

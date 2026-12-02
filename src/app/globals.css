@@ -4,41 +4,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f7f7f8;
-  --surface: #ffffff;
-  --surface-2: #f1f1f3;
-  --border: #e4e4e7;
-  --text: #18181b;
-  --muted: #6b6b76;
-  --accent: #2563eb;
+  /* « Vitrine » : mur gris-bleu, cadres clairs, encre marine, cobalt. */
+  --bg: #e4e9f0;
+  --surface: #fbfcfe;
+  --surface-2: #eef2f7;
+  --border: #c7d0dd;
+  --text: #14213a;
+  --muted: #56627a;
+  --accent: #2446c8;
+  --mat: #f4f6fa; /* passe-partout autour des aperçus */
   --success: #15803d;
   --danger: #b91c1c;
-  --warning: #b45309;
+  --warning: #a14d07;
   /* Heatmap : 5 niveaux */
-  --heat-0: #ebedf0;
-  --heat-1: #b7d7f7;
-  --heat-2: #6aa8ec;
-  --heat-3: #2f74d6;
-  --heat-4: #1a4a99;
+  --heat-0: #d6dde8;
+  --heat-1: #bccaf3;
+  --heat-2: #7f97e6;
+  --heat-3: #4364d6;
+  --heat-4: #1f3596;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0b0b0e;
-  --surface: #15151a;
-  --surface-2: #1d1d24;
-  --border: #2a2a33;
-  --text: #ececf1;
-  --muted: #9a9aa6;
-  --accent: #60a5fa;
+  --bg: #181d26;
+  --surface: #222935;
+  --surface-2: #2b3341;
+  --border: #3a4456;
+  --text: #e7ecf3;
+  --muted: #9aa5b8;
+  --accent: #93a6ff;
+  --mat: #1d232d;
   --success: #4ade80;
   --danger: #f87171;
   --warning: #fbbf24;
-  --heat-0: #23232c;
-  --heat-1: #1f4a8a;
-  --heat-2: #2f6fcc;
-  --heat-3: #5b9cf0;
-  --heat-4: #a8d0ff;
+  --heat-0: #2b3341;
+  --heat-1: #34478f;
+  --heat-2: #4c66cc;
+  --heat-3: #7d93f5;
+  --heat-4: #c3cdff;
   color-scheme: dark;
 }
 
@@ -53,7 +56,9 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-mat: var(--mat);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-title), var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -65,6 +70,32 @@ body {
 
 body {
   font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Titres : Bricolage Grotesque, serrée et un peu condensée aux grandes tailles. */
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.02em;
+}
+
+/* Apparition de l'aperçu d'un site une fois chargé (le seul mouvement automatique de la page). */
+.preview-frame {
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.preview-frame[data-loaded="true"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-frame {
+    transition: none;
+  }
 }
 
 /* Rendu du README (sans plugin typography). */

@@ -1,64 +1,89 @@
 import Link from "next/link";
-import { displayUrl, formatRelative } from "@/lib/format";
+import { SitePreview } from "@/components/SitePreview";
+import { displayUrl, formatDate, formatRelative } from "@/lib/format";
 import type { RepoSummary } from "@/lib/github/types";
 
-/** Accès direct aux sites publiés par les dépôts (GitHub Pages, Vercel, champ « Website »…). */
-export function SitesGrid({ repos, now }: { repos: RepoSummary[]; now: number }) {
+type SiteRepo = RepoSummary & { siteUrl: string };
+
+/** Le dépôt de ce dashboard : son site est cette page, il reste accessible depuis la liste. */
+const SELF_REPO = (process.env.GITHUB_REPOSITORY ?? "/Dashboard_Git").split("/")[1]?.toLowerCase() ?? "";
+const isSelf = (r: RepoSummary) => r.name.toLowerCase() === SELF_REPO;
+
+/**
+ * La vitrine : les sites publiés par les dépôts, accrochés comme des cadres.
+ * Le plus récemment mis à jour est en grand ; sous chaque cadre, un cartel (nom, adresse, date).
+ */
+export function SitesGrid({ repos, viewer, now }: { repos: RepoSummary[]; viewer: string; now: number }) {
   const sites = repos
-    .filter((r): r is RepoSummary & { siteUrl: string } => r.siteUrl !== null && !r.isArchived)
+    .filter((r): r is SiteRepo => r.siteUrl !== null && !r.isArchived && !isSelf(r))
     .sort((a, b) => (b.pushedAt ?? "").localeCompare(a.pushedAt ?? ""));
 
   return (
-    <section aria-labelledby="sites-title" className="space-y-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="sites-title" className="text-lg font-semibold">
-          Sites en ligne
-        </h2>
-        <span className="text-sm text-muted">
-          {sites.length} site{sites.length > 1 ? "s" : ""}
-        </span>
+    <section aria-labelledby="sites-title" className="space-y-10">
+      <div className="max-w-3xl space-y-4">
+        <h1 id="sites-title" className="font-display text-[clamp(2.75rem,7vw,5.25rem)] leading-[0.95] font-bold">
+          Mes projets en ligne
+        </h1>
+        <p className="max-w-[60ch] text-lg text-muted">
+          {sites.length === 0
+            ? `Aucun des dépôts de ${viewer} ne publie encore de site.`
+            : `${sites.length} site${sites.length > 1 ? "s" : ""} publié${sites.length > 1 ? "s" : ""} depuis les dépôts de ${viewer}. Clique sur un cadre pour ouvrir le site.`}
+        </p>
       </div>
 
       {sites.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-surface px-6 py-8 text-center text-sm text-muted">
-          Aucun dépôt ne publie de site pour l&apos;instant (GitHub Pages, Vercel… ou champ « Website » du dépôt).
+        <p className="max-w-[60ch] border-l-2 border-accent pl-4 text-sm text-muted">
+          Active GitHub Pages sur un dépôt, ou renseigne son champ « Website » : le site apparaîtra ici à la prochaine
+          mise à jour.
         </p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sites.map((r) => (
-            <li key={r.id} className="group relative flex flex-col rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent">
-              <div className="flex items-start justify-between gap-2">
-                <a
-                  href={r.siteUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="min-w-0 truncate font-medium after:absolute after:inset-0 after:rounded-xl"
-                >
-                  <span aria-hidden className="mr-1.5">
-                    🌐
-                  </span>
-                  {r.name}
-                </a>
-                <span aria-hidden className="text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  ↗
-                </span>
-              </div>
-              <p className="mt-1 truncate text-sm text-accent">{displayUrl(r.siteUrl)}</p>
-              {r.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{r.description}</p>}
-              <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-muted">
-                <span>Mis à jour {formatRelative(r.pushedAt, now)}</span>
-                {/* Au-dessus du lien « carte entière » */}
-                <Link
-                  href={`/repo/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.name)}`}
-                  className="relative z-10 hover:text-text hover:underline"
-                >
-                  Détails du dépôt
-                </Link>
-              </div>
-            </li>
+        <ul className="grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+          {sites.map((r, i) => (
+            <SiteFrame key={r.id} repo={r} now={now} featured={i === 0 && sites.length > 2} />
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+function SiteFrame({ repo, now, featured }: { repo: SiteRepo; now: number; featured: boolean }) {
+  return (
+    <li className={featured ? "md:col-span-2 lg:row-span-2" : undefined}>
+      <a href={repo.siteUrl} target="_blank" rel="noreferrer noopener" className="group block focus-visible:outline-none">
+        {/* Cadre + passe-partout */}
+        <div className="rounded-md border border-border bg-mat p-2.5 transition-colors group-hover:border-accent group-focus-visible:border-accent group-focus-visible:ring-2 group-focus-visible:ring-accent sm:p-3.5">
+          <SitePreview url={repo.siteUrl} name={repo.name} />
+        </div>
+        <div className="mt-4 flex items-baseline gap-2">
+          <span
+            className={`font-display font-bold group-hover:text-accent ${featured ? "text-3xl sm:text-4xl" : "text-2xl"}`}
+          >
+            {repo.name}
+          </span>
+          <span aria-hidden className="text-accent">
+            ↗
+          </span>
+          <span className="sr-only">(ouvre le site dans un nouvel onglet)</span>
+        </div>
+        <div className="mt-0.5 truncate text-sm text-accent">{displayUrl(repo.siteUrl)}</div>
+      </a>
+
+      {/* Cartel */}
+      {repo.description && (
+        <p className={`mt-2 max-w-[60ch] text-muted ${featured ? "text-base" : "line-clamp-2 text-sm"}`}>
+          {repo.description}
+        </p>
+      )}
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+        <span title={formatDate(repo.pushedAt)}>Mis à jour {formatRelative(repo.pushedAt, now)}</span>
+        <Link
+          href={`/repo/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}`}
+          className="underline decoration-border underline-offset-4 hover:text-text hover:decoration-text"
+        >
+          Voir le dépôt
+        </Link>
+      </p>
+    </li>
   );
 }

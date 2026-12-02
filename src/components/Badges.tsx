@@ -76,7 +76,7 @@ export function SiteLink({ url, size = "sm" }: { url: string; size?: "sm" | "md"
       target="_blank"
       rel="noreferrer noopener"
       title={displayUrl(url)}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-accent font-medium whitespace-nowrap text-white hover:opacity-90 dark:text-black ${cls}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded bg-accent font-medium whitespace-nowrap text-white hover:opacity-90 dark:text-black ${cls}`}
     >
       <span aria-hidden>🌐</span>
       Voir le site
